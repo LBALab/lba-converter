@@ -4,12 +4,35 @@ import fs from "node:fs/promises";
 import path from 'node:path';
 import HQRLib from "@lbalab/hqr";
 
-
-import { convert_brick } from './bricks.js';
-import { convert_library, deduplicate_libraries } from './libraries.js';
-import { convert_grid } from './grids.js';
-
 const { HQR, HQREntry, CompressionType } = HQRLib;
+
+const decode_lba1_grid = (buffer) => {
+    // copy the header 32 bytes from the end of the buffer
+    const data = new Uint8Array(buffer);
+    const header = data.slice(data.byteLength - 32); 
+    return { data, header }
+}
+
+const encode_lba2_grid = (data, header, library_index = 0, fragment_index = 0) => {
+    // LBA2 grid: 34-byte header, then offset block, then column data
+    // Header block:
+    // 0x00: BYTE library index
+    // 0x01: BYTE fragment index
+    // 0x02-0x21: 32 bytes layout usage
+    const out = new Uint8Array(34 + data.byteLength);
+    out[0] = library_index;
+    out[1] = fragment_index;
+    if (header) {
+        out.set(header, 2);
+    }
+    out.set(data, 34);
+    return out;
+}
+
+const convert_grid = (entry, library_index = 0, fragment_index = 0) => {
+    const { data, header } = decode_lba1_grid(entry.content);
+    return encode_lba2_grid(data, header, library_index, fragment_index);
+}
 
 // https://lbafileinfo.kaziq.net/index.php/LBA2:BKG_information_file
 const convert_lba_bkg = async (input_path, output_dir) => {
@@ -36,11 +59,10 @@ const convert_lba_bkg = async (input_path, output_dir) => {
     // const libraries = uniqueLibraries.map(entry => convert_library(entry));
 
     const libraries = lba_bll_hqr.entries
-        // .map(entry => convert_library(entry));
         .map(entry => entry.content);
 
     const bricks = lba_brk_hqr.entries
-        .map(entry => convert_brick(entry));
+        .map(entry => entry.content);
 
     const header = new Uint8Array(0x1C);
     const header_view = new DataView(header.buffer);
