@@ -1,0 +1,33 @@
+{
+  "name": "lba-converter",
+  "version": "0.0.1",
+  "description": "LBA1 to LBA2 Converter Command Line Interface",
+  "type": "module",
+  "main": "src/lba-converter.mjs",
+  "scripts": {
+    "start": "node src/lba-converter.mjs"
+  },
+  "keywords": [
+    "lba1",
+    "lba2",
+    "lba",
+    "twinsen",
+    "little",
+    "big",
+    "adventure"
+  ],
+  "homepage": "https://github.com/LBALab/lba-converter#readme",
+  "bugs": {
+    "url": "https://github.com/LBALab/lba-converter/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LBALab/lba-converter.git"
+  },
+  "license": "MIT",
+  "author": "Alex Fontoura",
+  "dependencies": {
+    "@lbalab/hqr": "^3.4.4",
+    "ffmpeg-cli": "^2.7.5"
+  }
+}
